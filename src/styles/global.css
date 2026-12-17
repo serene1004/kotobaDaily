@@ -1,80 +1,41 @@
 @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;600&display=swap');
 
+@import './tokens.css';
 :root {
-  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
-  --space-0: 0px;
-  --space-1: 2px;
-  --space-2: 4px;
-  --space-3: 8px;
-  --space-4: 12px;
-  --space-5: 16px;
-  --space-6: 20px;
-  --space-7: 24px;
-  --space-8: 28px;
-  --space-9: 32px;
-  --space-10: 40px;
-  --space-11: 48px;
-  --space-12: 56px;
-  --space-13: 64px;
-  --space-14: 72px;
-  --space-15: 80px;
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-md: 16px;
-  --font-size-lg: 20px;
-  --font-size-xl: 24px;
-  --font-size-2xl: 28px;
-  --font-size-3xl: 32px;
-  --font-size-4xl: 40px;
-  --font-size-icon: 18px;
-  --font-size-display: clamp(42px, 7vw, 64px);
-  --page: #fff8f3;
-  --ink: #3d3432;
-  --surface: #fffdf9;
-  --paper: #fff0e5;
-  --border: #f1ddd1;
-  --muted: #776a5e;
-  --soft-text: #6f6258;
-  --accent: #e47760;
-  --accent-strong: #d96550;
-  --accent-soft: #ffe6dc;
-  font-family: 'Gowun Dodum', 'M PLUS Rounded 1c', sans-serif;
+  font-family: var(--font-body);
   color: var(--ink);
   background: var(--page);
-  font-synthesis: none;
-}
-
-:root[data-theme='dark'] {
-  --page: #211c1a;
-  --ink: #f2e8e2;
-  --surface: #2b2523;
-  --paper: #352923;
-  --border: #58443d;
-  --muted: #c6afa5;
-  --soft-text: #d8c3b8;
-  --accent: #ef927c;
-  --accent-strong: #f0a08c;
-  --accent-soft: #4a302a;
-  color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
 }
+@media (max-width: 700px) {
+  html {
+    scroll-padding-bottom: var(--bottom-nav-height);
+  }
+}
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--page);
+  min-height: 100vh;
+  background-image: radial-gradient(var(--dot) 0.8px, transparent 1px);
+  background-size: 18px 18px;
 }
 button,
 input {
+  color: inherit;
   font: inherit;
+}
+button,
+select {
+  border-radius: var(--radius-control);
 }
 button {
   cursor: pointer;
 }
 button:disabled {
-  cursor: wait;
+  cursor: not-allowed;
   opacity: 0.6;
 }
 a {
@@ -82,17 +43,17 @@ a {
 }
 h1,
 h2 {
-  font-family: 'Jua', 'M PLUS Rounded 1c', sans-serif;
+  font-family: var(--font-heading);
   font-weight: 400;
 }
 .eyebrow {
   margin: 0 0 var(--space-3);
-  color: #dd765f;
+  color: var(--accent-strong);
   font-size: var(--font-size-sm);
   letter-spacing: 0.13em;
 }
 .page-heading {
-  padding: var(--space-7) 0 var(--space-6);
+  padding: 36px 0;
 }
 .page-heading h1 {
   margin: 0;
@@ -100,12 +61,26 @@ h2 {
   line-height: 1.05;
   letter-spacing: -0.05em;
 }
+.page-heading h1 + p {
+  margin: var(--space-3) 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+@media (max-width: 560px) {
+  .page-heading {
+    padding: var(--space-8) 0;
+  }
+}
 .furigana-hidden rt {
   visibility: hidden;
 }
 
 button,
-input {
+input,
+a.button-primary,
+a.button-secondary {
   transition:
     transform 150ms var(--ease-out),
     background-color 180ms var(--ease-out),
@@ -113,30 +88,66 @@ input {
     box-shadow 180ms var(--ease-out),
     color 180ms var(--ease-out);
 }
-button:not(:disabled):active {
-  transform: scale(0.97);
+button:enabled:active,
+a.button-primary:active,
+a.button-secondary:active {
+  transform: translateY(1px);
 }
-button:focus-visible,
-input:focus-visible {
-  outline: 3px solid #e4776080;
+:focus-visible {
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-.button-primary {
-  padding: var(--space-4) var(--space-6);
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
+.button-primary,
+.button-secondary,
+.button-option {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--control-font);
+  line-height: 1.4;
   font-weight: 700;
+  text-decoration: none;
+  word-break: keep-all;
 }
-.button-primary:hover {
+.button-compact {
+  min-height: var(--control-compact);
+  padding-inline: var(--space-3);
+  gap: var(--space-2);
+}
+.button-secondary:not(:disabled):hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+.button-option:enabled:hover,
+.button-option[aria-pressed='true'] {
+  border-color: var(--highlight-border);
+  background: var(--highlight-soft);
+}
+.button-option[aria-pressed='true'] {
+  box-shadow: inset 0 -3px var(--highlight);
+}
+.button-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.button-primary:not(:disabled) {
+  box-shadow: inset 0 -3px color-mix(in srgb, var(--illustration-ink) 22%, transparent);
+}
+.button-primary:not(:disabled):hover {
   border-color: var(--accent-strong);
   background: var(--accent-strong);
-  box-shadow: 0 9px 18px #d9655030;
 }
-.button-primary:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.button-primary:not(:disabled):active {
+  box-shadow: none;
 }
 .tooltip {
   position: relative;
@@ -156,11 +167,9 @@ input:focus-visible {
   width: max-content;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--space-2);
-  background: #263238;
-  color: #fff;
-  font:
-    var(--font-size-xs) 'Gowun Dodum',
-    sans-serif;
+  background: var(--ink);
+  color: var(--page);
+  font: var(--font-size-xs) var(--font-body);
   transform: translateX(-50%);
 }
 .tooltip::before {
@@ -168,7 +177,7 @@ input:focus-visible {
   bottom: calc(100% - 2px);
   left: 50%;
   border: 5px solid transparent;
-  border-top-color: #263238;
+  border-top-color: var(--ink);
   transform: translateX(-50%);
 }
 .tooltip:hover::after,
@@ -176,14 +185,6 @@ input:focus-visible {
 .tooltip:focus-visible::after,
 .tooltip:focus-visible::before {
   opacity: 1;
-}
-
-:root[data-theme='dark'] .tooltip::after {
-  background: var(--ink);
-  color: var(--page);
-}
-:root[data-theme='dark'] .tooltip::before {
-  border-top-color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
