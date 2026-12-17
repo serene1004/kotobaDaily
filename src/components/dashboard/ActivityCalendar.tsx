@@ -1,3 +1,4 @@
+import { Icon } from '../Icon';
 import styles from '../Dashboard.module.css';
 
 type Props = {
@@ -18,17 +19,24 @@ export function ActivityCalendar({ today, progressByDate, completedDates }: Prop
   return (
     <section className={styles['activity-calendar']} aria-label="이번 달 학습 달력">
       <div className={styles['calendar-header']}>
-        <h2>
+        <h2 className={styles.statTitle}>
+          <Icon name="calendar" />
           {today.getFullYear()}년 {today.getMonth() + 1}월
         </h2>
         <div className={styles['calendar-legend']} aria-label="날짜별 학습량 범례">
           <span>학습 없음</span>
-          <i className={styles['activity-low']} />
-          <span>1–4회</span>
-          <i className={styles['activity-medium']} />
-          <span>5–9회</span>
-          <i className={styles['activity-high']} />
-          <span>10회 이상</span>
+          <span>
+            <i className={styles['activity-low']} />
+            1–4회
+          </span>
+          <span>
+            <i className={styles['activity-medium']} />
+            5–9회
+          </span>
+          <span>
+            <i className={styles['activity-high']} />
+            10회 이상
+          </span>
           <span>★ 목표 달성</span>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Icon } from '../Icon';
 import styles from '../Dashboard.module.css';
 
 type DayProgress = { date: string; label: string; progress: number };
@@ -9,7 +10,10 @@ export function WeeklyActivityChart({ days, weeklyCount }: Props) {
   return (
     <section className={styles['weekly-chart']} aria-label="최근 7일 학습량">
       <div className={styles['weekly-chart-head']}>
-        <h2>최근 7일 학습</h2>
+        <h2 className={styles.statTitle}>
+          <Icon name="chart" />
+          최근 7일 학습
+        </h2>
         <span>
           {weeklyCount} / {WEEKLY_GOAL}회 · 하루 목표 {DAILY_GOAL}회
         </span>

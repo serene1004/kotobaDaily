@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { useDashboardActivity } from '../hooks/useDashboardActivity';
 import { LearningActivity } from './dashboard/LearningActivity';
 import styles from './Dashboard.module.css';
@@ -24,11 +25,15 @@ export function ProgressPage({ selectedLevel, levelSummaries }: Props) {
       <div className="page-heading">
         <p className="eyebrow">LEARNING STATISTICS</p>
         <h1>학습 통계</h1>
+        <p>레벨별 진도와 일별 학습 기록을 확인해 보세요.</p>
       </div>
       <section className={styles.learning} aria-labelledby="level-progress-title">
         <div className={styles['learning-heading']}>
           <p className="eyebrow">JLPT VOCABULARY</p>
-          <h2 id="level-progress-title">레벨별 학습 현황</h2>
+          <h2 id="level-progress-title" className={styles.statTitle}>
+            <Icon name="book" />
+            레벨별 학습 현황
+          </h2>
         </div>
         <div className={styles['level-list']}>
           {levelSummaries.map(({ level, total, learned, dueReviews }) => {
@@ -38,10 +43,7 @@ export function ProgressPage({ selectedLevel, levelSummaries }: Props) {
                 : Math.min(99, Math.round((learned / total) * 100))
               : 0;
             return (
-              <article
-                key={level}
-                className={`${styles['level-row']} ${styles['level-progress-row']}`}
-              >
+              <article key={level} className={styles['level-row']}>
                 <div className={styles['level-name']}>
                   <strong>{level}</strong>
                   <span>
