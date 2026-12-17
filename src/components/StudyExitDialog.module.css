@@ -1,46 +1,22 @@
-.backdrop {
-  position: fixed;
-  z-index: 10;
-  inset: 0;
+.badge {
   display: grid;
   place-items: center;
-  padding: var(--space-4);
-  background: rgb(35 25 20 / 42%);
+  margin: auto;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: 50%;
+  background: var(--highlight-soft);
 }
-.dialog {
-  width: min(100%, 420px);
-  padding: var(--space-8);
-  border: 1px solid var(--border);
-  border-radius: var(--space-7);
-  background: var(--surface);
-  box-shadow: 0 18px 60px rgb(35 25 20 / 18%);
-  text-align: center;
+.title {
+  margin: var(--space-4) 0 var(--space-3);
+  font-size: var(--section-title);
+  word-break: keep-all;
 }
-.dialog h2 {
-  margin: var(--space-2) 0 var(--space-3);
-}
-.dialog > p:last-of-type {
+.description {
   margin: 0;
   color: var(--muted);
   font-size: var(--font-size-sm);
-  line-height: 1.7;
-}
-.actions {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-}
-.actions button {
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--font-size-sm);
-}
-.actions button:last-child {
-  margin-top: 0;
-}
-
-@media (max-width: 560px) {
-  .actions {
-    flex-direction: column-reverse;
-  }
+  line-height: 1.65;
+  word-break: keep-all;
+  text-wrap: balance;
 }
