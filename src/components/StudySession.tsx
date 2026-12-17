@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bookmark } from 'lucide-react';
+import { Icon } from './Icon';
 import { Furigana } from './Furigana';
 import styles from './StudySession.module.css';
 import { readStorage, writeStorage } from '../lib/study';
@@ -105,8 +105,8 @@ export function StudySession({
     <section className={styles.quest}>
       <div className={styles['quest-head']}>
         <div>
-          <p className="eyebrow">{isBookmarkReview ? 'BOOKMARK REVIEW' : 'TODAY'}</p>
-          <h2>{isBookmarkReview ? '북마크 복습' : '오늘 학습'}</h2>
+          <p className="eyebrow">{isBookmarkReview ? 'SAVED WORDS' : 'TODAY'}</p>
+          <h2>{isBookmarkReview ? '저장한 단어' : '오늘 학습'}</h2>
         </div>
         <b>
           {progress + 1} / {total}
@@ -132,7 +132,7 @@ export function StudySession({
           </button>
           <input
             value={answer}
-            placeholder="생각나는 뜻을 적어 보세요."
+            placeholder="뜻을 적어 보세요"
             disabled={shown}
             onChange={(event) => setAnswer(event.target.value)}
             onKeyDown={(event) => {
@@ -154,11 +154,7 @@ export function StudySession({
               data-tooltip={isBookmarked ? '단어장에서 제거' : '단어장에 저장'}
               onClick={onToggleBookmark}
             >
-              <Bookmark
-                size={18}
-                fill={isBookmarked ? 'currentColor' : 'none'}
-                aria-hidden="true"
-              />
+              <Icon name={isBookmarked ? 'bookmark' : 'bookmarkEmpty'} size={18} />
             </button>
             <div className={styles.answer}>
               <div className={styles['answer-summary']}>
@@ -207,26 +203,22 @@ export function StudySession({
       {shown ? (
         <div className={styles.actions}>
           {skipped ? (
-            <button
-              className={`${styles.primary} button-primary`}
-              type="button"
-              onClick={() => moveNext(onNext)}
-            >
-              {isLast ? (isBookmarkReview ? '복습 완료' : '오늘 학습 완료하기') : '다음 단어 보기'}
+            <button className="button-primary" type="button" onClick={() => moveNext(onNext)}>
+              {isLast ? (isBookmarkReview ? '학습 완료' : '오늘 학습 완료하기') : '다음 단어 보기'}
             </button>
           ) : (
             <>
-              <button type="button" onClick={() => finishAnswer(false)}>
+              <button
+                className="button-secondary"
+                type="button"
+                onClick={() => finishAnswer(false)}
+              >
                 정답이 아니에요
               </button>
-              <button
-                className={`${styles.primary} button-primary`}
-                type="button"
-                onClick={() => finishAnswer(true)}
-              >
+              <button className="button-primary" type="button" onClick={() => finishAnswer(true)}>
                 {isLast
                   ? isBookmarkReview
-                    ? '정답이에요 · 복습 완료'
+                    ? '정답이에요 · 학습 완료'
                     : '정답이에요 · 완료'
                   : '정답이에요'}
               </button>
@@ -235,11 +227,11 @@ export function StudySession({
         </div>
       ) : (
         <div className={styles.actions}>
-          <button type="button" onClick={skipAnswer}>
+          <button className="button-secondary" type="button" onClick={skipAnswer}>
             모르겠어요
           </button>
           <button
-            className={`${styles.primary} button-primary`}
+            className="button-primary"
             type="button"
             disabled={!answer.trim()}
             onClick={showAnswer}
