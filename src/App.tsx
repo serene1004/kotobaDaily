@@ -336,6 +336,8 @@ function App() {
                 </section>
               ) : (
                 <VocabularyQuiz
+                  bookmarks={bookmarks}
+                  onToggleBookmark={toggleBookmarkById}
                   words={words}
                   level={level}
                   size={sessionSize}
