@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
-import { Link, Route, Routes, useBlocker, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  Link,
+  matchPath,
+  Route,
+  Routes,
+  useBlocker,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import { AppHeader } from './components/AppHeader';
 import styles from './App.module.css';
 import { Dashboard } from './components/Dashboard';
 import { StudySession } from './components/StudySession';
@@ -21,9 +29,6 @@ type Theme = 'light' | 'dark';
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const [level, setLevel] = useState<'N5' | 'N4' | 'N3'>(() => {
     const saved = readStorage<string>('studyLevel', 'N5');
     return saved === 'N4' || saved === 'N3' ? saved : 'N5';
@@ -42,36 +47,12 @@ function App() {
     if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
-  useEffect(() => setMenuOpen(false), [location.pathname]);
   useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return;
-      if (
-        menuRef.current?.contains(event.target) ||
-        menuToggleRef.current?.contains(event.target)
-      ) {
-        return;
-      }
-
-      setMenuOpen(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-
-      setMenuOpen(false);
-      menuToggleRef.current?.focus();
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [menuOpen]);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+  const hideBottomNav = ['/study', '/bookmark-study', '/quiz', '/kana'].some((path) =>
+    matchPath(path, location.pathname),
+  );
   const {
     advance,
     bookmarks,
@@ -91,7 +72,7 @@ function App() {
     toggleBookmarkById,
   } = useStudyProgress(words, level, sessionSize);
   const isActiveStudy =
-    location.pathname === '/study' &&
+    Boolean(matchPath('/study', location.pathname)) &&
     studyStarted &&
     !showLevelComplete &&
     quest.length > 0 &&
@@ -180,7 +161,7 @@ function App() {
             </button>
             {nextLevel && (
               <button
-                className={styles.secondary}
+                className="button-secondary"
                 type="button"
                 onClick={() => selectStudyLevel(nextLevel)}
               >
@@ -198,7 +179,7 @@ function App() {
             {(['N5', 'N4', 'N3'] as const).map((option) => (
               <button
                 key={option}
-                className={`${styles['level-option']} ${level === option ? styles['level-selected'] : ''}`}
+                className="button-option"
                 type="button"
                 aria-pressed={level === option}
                 onClick={() => setLevel(option)}
@@ -220,7 +201,7 @@ function App() {
             다른 레벨을 선택하거나 내일 다시 학습해 주세요.
           </p>
           <div className={styles['complete-actions']}>
-            <button className={styles.secondary} type="button" onClick={() => navigate('/')}>
+            <button className="button-secondary" type="button" onClick={() => navigate('/')}>
               대시보드로 가기
             </button>
           </div>
@@ -257,6 +238,7 @@ function App() {
                 ).map(([difficulty, label]) => (
                   <button
                     key={difficulty}
+                    className="button-secondary"
                     type="button"
                     onClick={() => rateSessionDifficulty(difficulty)}
                   >
@@ -267,7 +249,7 @@ function App() {
             )}
           </div>
           <div className={styles['complete-actions']}>
-            <button className={styles.secondary} type="button" onClick={() => navigate('/')}>
+            <button className="button-secondary" type="button" onClick={() => navigate('/')}>
               대시보드로 가기
             </button>
             <button
@@ -294,144 +276,97 @@ function App() {
   );
 
   return (
-    <main className={styles.shell}>
-      <header className={styles.header}>
-        <Link className={styles.logo} to="/">
-          <img
-            className={styles['logo-mark']}
-            src={`${import.meta.env.BASE_URL}logo-header-${theme}.png`}
-            alt="ことば Kotoba Daily"
-          />
-        </Link>
-        <div className={styles['header-controls']}>
-          <div
-            id="mobile-header-menu"
-            ref={menuRef}
-            className={`${styles['header-actions']} ${menuOpen ? styles['menu-open'] : ''}`}
-          >
-            <button
-              className={`${styles.updates} ${styles.modeToggle} ${location.pathname === '/words' ? styles['current-page'] : ''}`}
-              type="button"
-              aria-current={location.pathname === '/words' ? 'page' : undefined}
-              onClick={() => navigate('/words')}
-            >
-              JLPT 사전
-            </button>
-            <button
-              className={`${styles.updates} ${styles.modeToggle} ${location.pathname === '/progress' ? styles['current-page'] : ''}`}
-              type="button"
-              aria-current={location.pathname === '/progress' ? 'page' : undefined}
-              onClick={() => navigate('/progress')}
-            >
-              학습 통계
-            </button>
-            <button
-              className={`${styles.updates} ${location.pathname === '/updates' ? styles['current-page'] : ''}`}
-              type="button"
-              aria-current={location.pathname === '/updates' ? 'page' : undefined}
-              onClick={() => navigate('/updates')}
-            >
-              RELEASE NOTES
-            </button>
-          </div>
-          <button
-            className={`${styles['theme-toggle']} ${styles['header-control-button']}`}
-            type="button"
-            aria-label={theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'}
-            onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
-          >
-            {theme === 'dark' ? (
-              <Sun aria-hidden="true" size={20} strokeWidth={1.8} />
-            ) : (
-              <Moon aria-hidden="true" size={20} strokeWidth={1.8} />
-            )}
-          </button>
-          <button
-            className={`${styles['menu-toggle']} ${styles['header-control-button']}`}
-            ref={menuToggleRef}
-            type="button"
-            aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-header-menu"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
-          </button>
-        </div>
-      </header>
-      {storageFailed && (
-        <p className={styles.storageWarning} role="alert">
-          학습 기록을 브라우저에 저장하지 못했어요. 현재 화면에서 계속 공부할 수 있지만
-          새로고침하거나 닫으면 최근 기록이 사라질 수 있어요. 브라우저의 저장 공간과 사이트 데이터
-          설정을 확인해 주세요.
-        </p>
-      )}
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Dashboard
-              bookmarks={bookmarks}
-              selectedLevel={level}
-              sessionSize={sessionSize}
-              resumeAvailable={index > 0 && index < quest.length}
-              levelSummaries={levelSummaries}
-              onRemoveBookmark={removeBookmark}
-              onToggleBookmark={toggleBookmarkById}
-              onStudy={startStudy}
-              onSelectLevel={selectStudyLevel}
-              onSelectSessionSize={setSessionSize}
-            />
-          }
-        />
-        <Route path="/study" element={study} />
-        <Route
-          path="/quiz"
-          element={
-            loading ? (
-              <section className={styles.complete}>
-                <p>퀴즈 단어를 준비하고 있어요.</p>
-              </section>
-            ) : (
-              <VocabularyQuiz
-                words={words}
-                level={level}
-                size={sessionSize}
+    <div className={styles.shell} data-bottom-nav={!hideBottomNav}>
+      <AppHeader
+        theme={theme}
+        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        hideBottomNav={hideBottomNav}
+      />
+      <main>
+        {storageFailed && (
+          <p className={styles.storageWarning} role="alert">
+            학습 기록을 브라우저에 저장하지 못했어요. 현재 화면에서 계속 공부할 수 있지만
+            새로고침하거나 닫으면 최근 기록이 사라질 수 있어요. 브라우저의 저장 공간과 사이트 데이터
+            설정을 확인해 주세요.
+          </p>
+        )}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <Dashboard
+                bookmarks={bookmarks}
+                selectedLevel={level}
+                sessionSize={sessionSize}
+                resumeAvailable={index > 0 && index < quest.length}
+                levelSummaries={levelSummaries}
+                onRemoveBookmark={removeBookmark}
+                onToggleBookmark={toggleBookmarkById}
+                onStudy={startStudy}
                 onSelectLevel={selectStudyLevel}
-                startImmediately={Boolean(
-                  (location.state as { startImmediately?: boolean } | null)?.startImmediately,
-                )}
+                onSelectSessionSize={setSessionSize}
               />
-            )
-          }
-        />
-        <Route
-          path="/words"
-          element={
-            <WordFinder
-              words={words}
-              bookmarks={bookmarks}
-              loading={loading}
-              failedLevels={failedLevels}
-              onToggleBookmark={toggleBookmarkById}
+            }
+          />
+          <Route path="/study" element={study} />
+          <Route
+            path="/quiz"
+            element={
+              loading ? (
+                <section className={styles.complete}>
+                  <p>퀴즈 단어를 준비하고 있어요.</p>
+                </section>
+              ) : (
+                <VocabularyQuiz
+                  words={words}
+                  level={level}
+                  size={sessionSize}
+                  onSelectLevel={selectStudyLevel}
+                  startImmediately={Boolean(
+                    (location.state as { startImmediately?: boolean } | null)?.startImmediately,
+                  )}
+                />
+              )
+            }
+          />
+          {(['/words', '/bookmarks'] as const).map((path) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <WordFinder
+                  key={path}
+                  bookmarksOnly={path === '/bookmarks'}
+                  words={words}
+                  bookmarks={bookmarks}
+                  loading={loading}
+                  failedLevels={failedLevels}
+                  onToggleBookmark={toggleBookmarkById}
+                />
+              }
             />
-          }
-        />
-        <Route
-          path="/bookmark-study"
-          element={<BookmarkStudy bookmarks={bookmarks} onRemoveBookmark={removeBookmark} />}
-        />
-        <Route path="/kana" element={<KanaPage />} />
-        <Route
-          path="/progress"
-          element={<ProgressPage selectedLevel={level} levelSummaries={levelSummaries} />}
-        />
-        <Route path="/updates" element={<Updates />} />
-      </Routes>
+          ))}
+          <Route
+            path="/bookmark-study"
+            element={<BookmarkStudy bookmarks={bookmarks} onRemoveBookmark={removeBookmark} />}
+          />
+          <Route path="/kana" element={<KanaPage />} />
+          <Route
+            path="/progress"
+            element={<ProgressPage selectedLevel={level} levelSummaries={levelSummaries} />}
+          />
+          <Route path="/updates" element={<Updates />} />
+        </Routes>
+      </main>
+      {!hideBottomNav && (
+        <footer className={styles.footer}>
+          <Link to="/updates">업데이트</Link>
+        </footer>
+      )}
       {blocker.state === 'blocked' && (
         <StudyExitDialog onContinue={() => blocker.reset?.()} onExit={() => blocker.proceed?.()} />
       )}
-    </main>
+    </div>
   );
 }
 
