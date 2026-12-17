@@ -1,3 +1,4 @@
+export type KanaScript = 'hiragana' | 'katakana';
 export type KanaGroup = 'basic' | 'voiced' | 'youon';
 
 export type KanaItem = {

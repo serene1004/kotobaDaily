@@ -14,6 +14,7 @@ import { Dashboard } from './components/Dashboard';
 import { StudySession } from './components/StudySession';
 import { StudyExitDialog } from './components/StudyExitDialog';
 import { Updates } from './components/Updates';
+import type { KanaScript } from './data/kana';
 import { KanaPage } from './components/KanaPage';
 import { ProgressPage } from './components/ProgressPage';
 import { WordFinder } from './components/WordFinder';
@@ -33,9 +34,16 @@ function App() {
     const saved = readStorage<string>('studyLevel', 'N5');
     return saved === 'N4' || saved === 'N3' ? saved : 'N5';
   });
+  const [kanaScript, setKanaScript] = useState<KanaScript>(() => {
+    const saved = readStorage<string>('kanaScript', 'hiragana');
+    return saved === 'katakana' ? 'katakana' : 'hiragana';
+  });
   const [studyStarted, setStudyStarted] = useState(false);
   const [showLevelComplete, setShowLevelComplete] = useState(false);
   const storageFailed = useSyncExternalStore(subscribeStorageFailure, getStorageFailure);
+  const [bookmarkSize, setBookmarkSize] = useState<5 | 10>(() =>
+    readStorage<number>('bookmarkSetSize', 10) === 5 ? 5 : 10,
+  );
   const [sessionSize, setSessionSize] = useState<5 | 10>(() => {
     const saved = readStorage<number>('studySetSize', 10);
     return saved === 5 ? 5 : 10;
@@ -84,7 +92,9 @@ function App() {
     writeStorage('theme', theme);
   }, [theme]);
 
+  useEffect(() => writeStorage('kanaScript', kanaScript), [kanaScript]);
   useEffect(() => writeStorage('studyLevel', level), [level]);
+  useEffect(() => writeStorage('bookmarkSetSize', bookmarkSize), [bookmarkSize]);
   useEffect(() => writeStorage('studySetSize', sessionSize), [sessionSize]);
 
   const selectedSummary = levelSummaries.find((summary) => summary.level === level);
@@ -295,13 +305,21 @@ function App() {
             path="/"
             element={
               <Dashboard
-                bookmarks={bookmarks}
+                kanaScript={kanaScript}
+                onSelectScript={setKanaScript}
+                bookmarkCount={bookmarks.length}
+                bookmarkSize={bookmarkSize}
+                onSelectBookmarkSize={setBookmarkSize}
                 selectedLevel={level}
                 sessionSize={sessionSize}
-                resumeAvailable={index > 0 && index < quest.length}
+                resumeProgress={
+                  word && index > 0 && index < quest.length && !levelComplete
+                    ? { completed: index, total: quest.length }
+                    : undefined
+                }
+                loading={loading}
+                hasLoadError={failedLevels.length > 0}
                 levelSummaries={levelSummaries}
-                onRemoveBookmark={removeBookmark}
-                onToggleBookmark={toggleBookmarkById}
                 onStudy={startStudy}
                 onSelectLevel={selectStudyLevel}
                 onSelectSessionSize={setSessionSize}
@@ -348,9 +366,23 @@ function App() {
           ))}
           <Route
             path="/bookmark-study"
-            element={<BookmarkStudy bookmarks={bookmarks} onRemoveBookmark={removeBookmark} />}
+            element={
+              loading ? (
+                <p role="status">단어장을 불러오는 중이에요.</p>
+              ) : (
+                <BookmarkStudy
+                  size={bookmarkSize}
+                  bookmarks={bookmarks}
+                  onToggleBookmark={toggleBookmarkById}
+                  onRemoveBookmark={removeBookmark}
+                />
+              )
+            }
           />
-          <Route path="/kana" element={<KanaPage />} />
+          <Route
+            path="/kana"
+            element={<KanaPage kanaScript={kanaScript} onSelectScript={setKanaScript} />}
+          />
           <Route
             path="/progress"
             element={<ProgressPage selectedLevel={level} levelSummaries={levelSummaries} />}

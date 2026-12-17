@@ -1,17 +1,18 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { KanaScriptSelector } from './KanaScriptSelector';
+import type { KanaSelection } from './KanaScriptSelector';
+import { Icon } from './Icon';
 import { kanaGroups, kanaList } from '../data/kana';
-import type { KanaGroup, KanaItem } from '../data/kana';
+import type { KanaGroup, KanaItem, KanaScript } from '../data/kana';
 import { readStorage, writeStorage } from '../lib/study';
 import styles from './KanaPage.module.css';
 
 type Stroke = { d: string; transform?: string };
 type Guide = { viewBox: string; strokes: Stroke[] };
-type Script = 'hiragana' | 'katakana';
 type StudyStages = Record<string, number>;
 
-const progressKey = (script: Script, id: string) => `${script}:${id}`;
+const progressKey = (script: KanaScript, id: string) => `${script}:${id}`;
 
 const readStudyStages = (): StudyStages => {
   const saved = readStorage<unknown>('kanaStudyStages', {});
@@ -74,7 +75,7 @@ function KanaPad({
 }: {
   guide?: Guide;
   character: string;
-  script: Script;
+  script: KanaScript;
   stage: number;
   isYouon: boolean;
   resetSignal: number;
@@ -224,12 +225,12 @@ function KanaPad({
         onPointerCancel={cancel}
       />
       <button
-        className={styles.clear}
+        className={`${styles.clear} button-secondary button-compact`}
         type="button"
         onClick={clear}
         aria-label={`${character} 필기 지우기`}
       >
-        <RotateCcw aria-hidden="true" size={16} /> 지우기
+        <Icon name="reset" size={16} /> 지우기
       </button>
       <span className={styles.srOnly}>
         {script === 'hiragana' ? '히라가나' : '가타카나'} {character}
@@ -238,11 +239,7 @@ function KanaPad({
   );
 }
 
-export function KanaPage() {
-  const [script, setScript] = useState<Script>(() => {
-    const saved = readStorage<string>('kanaScript', 'hiragana');
-    return saved === 'katakana' ? 'katakana' : 'hiragana';
-  });
+export function KanaPage({ kanaScript: script, onSelectScript }: KanaSelection) {
   const [group, setGroup] = useState<KanaGroup>(() => {
     const saved = readStorage<string>('kanaGroup', 'basic');
     if (saved === 'dakuten' || saved === 'handakuten') return 'voiced';
@@ -297,7 +294,6 @@ export function KanaPage() {
     (item) => (studyStages[progressKey(script, item.id)] || 0) >= 3,
   ).length;
 
-  useEffect(() => writeStorage('kanaScript', script), [script]);
   useEffect(() => writeStorage('kanaGroup', group), [group]);
   useEffect(() => writeStorage('kanaLastId', active.id), [active.id]);
   useEffect(() => writeStorage('kanaStudyStages', studyStages), [studyStages]);
@@ -373,19 +369,12 @@ export function KanaPage() {
         <h1>가나 학습</h1>
       </div>
       <div className={styles.scriptBar}>
-        <div className={styles.tabs} role="group" aria-label="문자 종류">
-          {(['hiragana', 'katakana'] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={script === option}
-              className={script === option ? styles.selected : ''}
-              onClick={() => setScript(option)}
-            >
-              {option === 'hiragana' ? '히라가나' : '가타카나'}
-            </button>
-          ))}
-        </div>
+        <KanaScriptSelector
+          className={styles.tabs}
+          buttonClassName="button-option"
+          kanaScript={script}
+          onSelectScript={onSelectScript}
+        />
         <span className={styles.topline}>
           {completeCount} / {kanaList.length}자 학습 완료
         </span>
@@ -396,7 +385,7 @@ export function KanaPage() {
             key={item.id}
             type="button"
             aria-pressed={group === item.id}
-            className={group === item.id ? styles.selected : ''}
+            className="button-option"
             onClick={() => {
               setGroup(item.id);
               setSelectedId(kanaList.find(({ group: g }) => g === item.id)!.id);
@@ -430,7 +419,7 @@ export function KanaPage() {
           {stage < 3 && (
             <div className={styles.actions}>
               <button
-                className={styles.completeButton}
+                className="button-primary"
                 type="button"
                 disabled={!canComplete}
                 onClick={markComplete}
@@ -453,7 +442,7 @@ export function KanaPage() {
                   type="button"
                   aria-label={`${character(item)} ${item.romaji}, ${stageLabel}`}
                   aria-pressed={selected}
-                  className={selected ? styles.current : ''}
+                  className="button-option"
                   onClick={() => {
                     setSelectedId(item.id);
                   }}

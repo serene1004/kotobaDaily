@@ -1,11 +1,12 @@
+import { SessionSizeSelector } from './SessionSizeSelector';
+import { StudyActionBar } from './StudyActionBar';
+import { Icon } from '../Icon';
 import styles from '../Dashboard.module.css';
 
 type Props = {
   selectedLevel: 'N5' | 'N4' | 'N3';
   sessionSize: 5 | 10;
-  resumeAvailable: boolean;
-  studiedCount: number;
-  todayStudied: number;
+  resumeProgress?: { completed: number; total: number };
   levelSummaries: {
     level: 'N5' | 'N4' | 'N3';
     total: number;
@@ -20,9 +21,7 @@ type Props = {
 export function LearningLevelSelector({
   selectedLevel,
   sessionSize,
-  resumeAvailable,
-  studiedCount,
-  todayStudied,
+  resumeProgress,
   levelSummaries,
   onStudy,
   onSelectLevel,
@@ -33,29 +32,17 @@ export function LearningLevelSelector({
   );
 
   return (
-    <div className={styles.learningContent} aria-labelledby="learning-title">
-      <div className={styles['learning-header']}>
-        <div className={styles['learning-heading']}>
-          <p className="eyebrow">JLPT VOCABULARY</p>
-          <h2 id="learning-title">JLPT 단어를 학습해요</h2>
-          <p>
-            {studiedCount && todayStudied
-              ? `오늘 ${todayStudied}개를 학습했어요. 이어서 공부해 볼까요?`
-              : 'N5부터 N3까지, 원하는 레벨과 학습량을 고르고 시작해요.'}
-          </p>
-        </div>
-        <button
-          className={`${styles.primary} button-primary`}
-          type="button"
-          disabled={!selectedLevelAvailable}
-          onClick={onStudy}
-        >
-          {selectedLevelAvailable
-            ? `${selectedLevel} ${resumeAvailable ? '학습 이어하기' : '단어 공부 시작하기'}`
-            : `${selectedLevel} 데이터 없음`}
-        </button>
+    <div className={styles.learningContent}>
+      <div className={styles['learning-heading']}>
+        <p className="eyebrow">{selectedLevel} VOCABULARY</p>
+        <h2>단어의 뜻과 읽는 법을 익혀요</h2>
+        <p>
+          {resumeProgress
+            ? `이번 세트 ${resumeProgress.total}개 중 ${resumeProgress.completed}개를 마쳤어요. 이어서 학습해 보세요.`
+            : '레벨과 한 세트에 공부할 단어 수를 선택해 보세요.'}
+        </p>
       </div>
-      <div className={styles['level-list']}>
+      <div className={styles.levelCards} role="group" aria-label="학습 레벨 선택">
         {levelSummaries.map(({ level, total, learned, dueReviews }) => {
           const percent = total
             ? learned === total
@@ -63,53 +50,56 @@ export function LearningLevelSelector({
               : Math.min(99, Math.round((learned / total) * 100))
             : 0;
           return (
-            <article key={level} className={styles['level-row']}>
-              <div className={styles['level-name']}>
+            <article key={level} className={styles.levelCard}>
+              <div className={styles.cardName}>
                 <strong>{level}</strong>
                 <span>
-                  {learned.toLocaleString()} / {total.toLocaleString()} 단어 · {percent}%
+                  {total
+                    ? `${learned.toLocaleString()} / ${total.toLocaleString()} 단어`
+                    : '데이터 없음'}
                 </span>
               </div>
-              <div
-                className={styles['level-track']}
-                role="progressbar"
-                aria-label={`${level} 학습 진도`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percent}
-              >
-                <i style={{ width: `${percent}%` }} />
+              <div className={styles.progress}>
+                <div
+                  className={styles['level-track']}
+                  role="progressbar"
+                  aria-label={`${level} 학습 진도`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={percent}
+                >
+                  <i style={{ width: `${percent}%` }} />
+                </div>
+                <b>{percent}%</b>
               </div>
               <span className={dueReviews ? styles['review-due'] : styles['review-clear']}>
                 {dueReviews ? `복습 ${dueReviews}개` : '복습 없음'}
               </span>
               <button
-                className={selectedLevel === level ? styles['level-selected'] : undefined}
+                aria-label={`${level} ${total ? '선택' : '데이터 없음'}`}
                 type="button"
                 disabled={total === 0}
                 aria-pressed={selectedLevel === level}
                 onClick={() => onSelectLevel(level)}
               >
-                {total === 0 ? '데이터 없음' : selectedLevel === level ? '선택됨' : '선택'}
+                {selectedLevel === level && <Icon name="check" size={18} />}
               </button>
             </article>
           );
         })}
       </div>
-      <div className={styles['session-size']} role="group" aria-label="세트당 학습 단어 수">
-        <span>한 세트 학습량</span>
-        {([5, 10] as const).map((size) => (
-          <button
-            key={size}
-            className={sessionSize === size ? styles['session-size-selected'] : undefined}
-            type="button"
-            aria-pressed={sessionSize === size}
-            onClick={() => onSelectSessionSize(size)}
-          >
-            {size}개
-          </button>
-        ))}
-      </div>
+      <StudyActionBar
+        optionLabel={resumeProgress ? '다음 세트 학습량' : '한 세트 학습량'}
+        label={
+          selectedLevelAvailable
+            ? `${selectedLevel} ${resumeProgress ? '학습 이어하기' : '단어 공부 시작하기'}`
+            : `${selectedLevel} 데이터 없음`
+        }
+        disabled={!selectedLevelAvailable}
+        onStudy={onStudy}
+      >
+        <SessionSizeSelector size={sessionSize} onSelect={onSelectSessionSize} />
+      </StudyActionBar>
     </div>
   );
 }
