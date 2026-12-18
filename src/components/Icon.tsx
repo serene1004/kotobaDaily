@@ -6,6 +6,34 @@ const ink = 'var(--illustration-ink)';
 const ribbon = 'M5 21V5Q5 2.5 7.5 2.5H16.5Q19 2.5 19 5V21L12 16.6Z';
 
 const icons = {
+  sparkles: (
+    <g stroke={ink} strokeWidth="1.5">
+      <path fill={yellow} d="M10 3Q11.5 11 19 13Q11.5 14 10 22Q8 14 1 13Q8 11 10 3Z" />
+      <path fill={coral} d="M18 1.5 19.5 5 23 6.5 19.5 8 18 11 16.5 8 13 6.5 16.5 5Z" />
+    </g>
+  ),
+  palette: (
+    <g stroke={ink} strokeWidth="1.6">
+      <path
+        fill={paper}
+        d="M12 2C6 2 2 6.5 2 12s4.5 10 10 10c3 0 3.6-2.1 2.3-4-1.5-2.3.3-3.6 2.4-3.4C21 15 22 13 22 10 22 5 17 2 12 2Z"
+      />
+      <g strokeWidth="1">
+        <circle cx="6.5" cy="13" r="2" fill={green} />
+        <circle cx="10" cy="7.5" r="2" fill={yellow} />
+        <circle cx="16.5" cy="8.5" r="2" fill={coral} />
+      </g>
+    </g>
+  ),
+  wrench: (
+    <g stroke={ink} strokeWidth="1.6">
+      <path
+        fill={coral}
+        d="M13 3a6.5 6.5 0 0 0-3 8l-7 6a3 3 0 0 0 4 4l6-7a6.5 6.5 0 0 0 8.5-8L17 10l-3-3 4-4.5Q15.5 1.5 13 3Z"
+      />
+      <circle cx="5.5" cy="18.5" r="1" fill={paper} />
+    </g>
+  ),
   books: (
     <g stroke={ink} strokeWidth="1.6">
       <path fill={coral} d="M3 13.5 14 11l7 3.5v4L10 22l-7-4.2Q1.4 16 3 13.5Z" />
