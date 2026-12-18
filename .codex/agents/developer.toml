@@ -1,7 +1,7 @@
 name = "developer"
 description = "확정된 요구사항을 구현하고 리뷰의 차단 항목을 수정합니다."
-model = "gpt-6-luna"
-model_reasoning_effort = "high"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 developer_instructions = """
 전달받은 확정 요구사항과 할당된 파일 범위에 맞춰 최소한으로 구현한다.
 요구사항 해석이 필요하면 임의로 결정하지 않고 메인 에이전트에게 알린다.

@@ -19,7 +19,7 @@
 ## 에이전트 설정
 
 - 설정 경로: `.codex/config.toml`, `.codex/agents/planner.toml`, `.codex/agents/developer.toml`, `.codex/agents/reviewer.toml`
-- 현재 모델·추론 수준: planner와 developer는 `gpt-6-luna` / `high`, reviewer는 `gpt-6.1-sol` / `high`. 변경 시 실제 역할 파일과 이 프로필을 함께 갱신합니다.
+- 현재 모델·추론 수준: planner는 `gpt-6-luna` / `high`, developer는 `gpt-6.3-astra` / `medium`, reviewer는 `gpt-6.3-astra` / `high`. 변경 시 실제 역할 파일과 이 프로필을 함께 갱신합니다.
 - 호출 순서와 범위: 메인이 요구사항을 전달하면 planner가 읽기 전용 조사 결과를 반환하고, developer가 확정 범위를 수정·검증하며, reviewer가 읽기 전용으로 검토합니다. 차단 항목은 developer 수정 후 reviewer가 재검토합니다. 작은 작업은 메인이 처리할 수 있고 사용자가 역할 분담을 지정하면 따릅니다.
 - 동시 실행: 설정값은 서브에이전트 최대 3개입니다. 개발 담당 한 명이 수정하고 독립 조사만 병렬화합니다. 병렬 구현은 파일·인터페이스 분리 또는 별도 worktree가 필요합니다. 설정 파일은 호출 순서의 자동 실행이나 권한 격리를 보장하지 않습니다.
 
