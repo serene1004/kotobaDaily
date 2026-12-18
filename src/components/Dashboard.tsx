@@ -60,12 +60,9 @@ export function Dashboard({
   return (
     <section>
       <div className={`page-heading ${styles.hero}`}>
-        <div>
-          <p className="eyebrow">JAPANESE STUDY</p>
-          <h1>일본어 학습</h1>
-          <p>매일 조금씩, 꾸준히 익혀요.</p>
-        </div>
-        <img src={`${import.meta.env.BASE_URL}study-cat.webp`} alt="" width="1080" height="360" />
+        <p className="eyebrow">JAPANESE STUDY</p>
+        <h1>일본어 학습</h1>
+        <p>매일 조금씩, 꾸준히 익혀요.</p>
       </div>
       <HomeActivity />
       <div className={styles.studyModes}>

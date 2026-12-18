@@ -27,17 +27,6 @@
   align-items: center;
   gap: var(--space-3);
 }
-.hero {
-  position: relative;
-}
-.hero img {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(40%, 312px);
-  height: auto;
-}
 .hero h1 {
   position: relative;
   width: fit-content;
