@@ -7,6 +7,7 @@ export type KanaItem = {
   katakana: string;
   romaji: string;
   group: KanaGroup;
+  row: number;
 };
 
 const rows: [string, string[]][] = [
@@ -57,7 +58,7 @@ const toKatakana = (text: string) =>
   Array.from(text, (character) => String.fromCharCode(character.charCodeAt(0) + 0x60)).join('');
 
 export const kanaList: KanaItem[] = rows.flatMap(([group, groupRows]) =>
-  groupRows.flatMap((row) => {
+  groupRows.flatMap((row, rowIndex) => {
     const [characters, romanizations] = row.split('|');
     const glyphs = Array.from(characters);
     const units =
@@ -73,6 +74,7 @@ export const kanaList: KanaItem[] = rows.flatMap(([group, groupRows]) =>
       katakana: toKatakana(hiragana),
       romaji: romanizations.split(',')[index],
       group: group as KanaGroup,
+      row: rowIndex + 1,
     }));
   }),
 );

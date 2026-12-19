@@ -443,6 +443,7 @@ export function KanaPage({ kanaScript: script, onSelectScript }: KanaSelection) 
                   aria-label={`${character(item)} ${item.romaji}, ${stageLabel}`}
                   aria-pressed={selected}
                   className="button-option"
+                  style={{ gridRow: item.row }}
                   onClick={() => {
                     setSelectedId(item.id);
                   }}
