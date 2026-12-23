@@ -9,6 +9,17 @@ export type Release = {
 
 export const releases: Release[] = [
   {
+    version: '0.6.5',
+    date: '2026.12.23',
+    title: '가나 학습과 퀴즈 화면의 표시 오류를 고쳤어요',
+    changes: {
+      fixed: [
+        '히라가나와 가타카나 학습 표에서 글자 행이 섞이던 문제를 고쳤어요.',
+        'Safari에서도 퀴즈 정답률 그래프가 올바른 원형으로 표시돼요.',
+      ],
+    },
+  },
+  {
     version: '0.6.4',
     date: '2026.12.18',
     title: '학습 화면을 새롭게 단장했어요',
